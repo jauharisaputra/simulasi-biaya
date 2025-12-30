@@ -1,0 +1,607 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Simulasi Biaya Hidup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --muted: #7b8a99;
+      --accent: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      --primary: #4f46e5;
+      --primary-600: #3b33c9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --glass: rgba(255, 255, 255, 0.6);
+      --radius: 12px;
+      --shadow-sm: 0 6px 18px rgba(31, 41, 55, 0.08);
+      --shadow-md: 0 12px 30px rgba(31, 41, 55, 0.10);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(79, 70, 229, 0.06), transparent 10%),
+        radial-gradient(1000px 500px at 90% 90%, rgba(6, 182, 212, 0.04), transparent 10%),
+        var(--bg);
+      color: #1f2937;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left panel */
+    .panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.85));
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(99, 102, 241, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0 0 6px
+    }
+
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .section-title {
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 600
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 6px
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e6edf3;
+      background: linear-gradient(180deg, #fff, #fbfdff);
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+      transition: box-shadow .18s, border-color .18s, transform .06s;
+    }
+
+    input:focus {
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.08);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .full {
+      grid-column: 1 / -1
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.12);
+      transition: transform .12s, box-shadow .12s, background .12s;
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid rgba(79, 70, 229, 0.12);
+      box-shadow: none
+    }
+
+    .btn:hover {
+      transform: translateY(-3px)
+    }
+
+    .btn.secondary:hover {
+      background: rgba(79, 70, 229, 0.04)
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px
+    }
+
+    /* Right panel */
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.96));
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      min-height: 520px;
+    }
+
+    .result {
+      background: linear-gradient(180deg, rgba(249, 250, 251, 0.9), rgba(255, 255, 255, 0.9));
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #eef2ff;
+      margin-bottom: 12px;
+      color: #0f172a;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.04)
+    }
+
+    .summary-row:last-child {
+      border-bottom: none
+    }
+
+    .summary-label {
+      color: #475569;
+      font-size: 13px
+    }
+
+    .summary-value {
+      font-weight: 700;
+      color: #0f172a
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 12px
+    }
+
+    /* responsive */
+    @media (max-width:980px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 18px
+      }
+
+      .panel {
+        order: 2
+      }
+
+      .card {
+        order: 1
+      }
+
+      .grid {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Left: Inputs -->
+    <div class="panel">
+      <div class="brand">
+        <div class="logo">SH</div>
+        <div>
+          <h1>Simulasi Biaya Hidup</h1>
+          <p class="lead">Bandingkan transportasi, sewa vs beli rumah, dan lihat proyeksi jangka panjang.</p>
+        </div>
+      </div>
+
+      <div class="section-title">Transportasi</div>
+      <div class="grid" style="margin-bottom:8px">
+        <div>
+          <label for="distance">Jarak harian (km)</label>
+          <input id="distance" type="number" value="20" min="0" step="0.1" />
+        </div>
+        <div>
+          <label for="days">Hari kerja per bulan</label>
+          <input id="days" type="number" value="22" min="0" />
+        </div>
+        <div>
+          <label for="gocarRate">Tarif GoCar per km (Rp)</label>
+          <input id="gocarRate" type="number" value="5000" min="0" />
+        </div>
+        <div>
+          <label for="carCost">Biaya operasional mobil (Rp/bulan)</label>
+          <input id="carCost" type="number" value="3000000" min="0" />
+        </div>
+      </div>
+
+      <div class="section-title">Hunian</div>
+      <div class="grid" style="margin-bottom:8px">
+        <div>
+          <label for="rentCost">Sewa rumah (Rp/bulan)</label>
+          <input id="rentCost" type="number" value="2500000" min="0" />
+        </div>
+        <div>
+          <label for="houseInstallment">Cicilan rumah (Rp/bulan)</label>
+          <input id="houseInstallment" type="number" value="5000000" min="0" />
+        </div>
+        <div>
+          <label for="houseMaintenance">Perawatan/pajak (Rp/bulan)</label>
+          <input id="houseMaintenance" type="number" value="1000000" min="0" />
+        </div>
+        <div>
+          <label for="years">Periode simulasi (tahun)</label>
+          <input id="years" type="number" value="5" min="1" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btnCalc">Hitung</button>
+        <button class="btn secondary" id="btnPdf">Ekspor PDF</button>
+      </div>
+      <p class="note">Tip: Klik Hitung untuk memperbarui grafik. Ekspor PDF akan menyertakan ringkasan dan grafik.</p>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="card">
+      <div class="result" id="result">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:13px;color:#475569">Ringkasan Cepat</div>
+            <div style="font-weight:700;font-size:16px">Hasil simulasi akan muncul di sini</div>
+          </div>
+          <div style="text-align:right;color:var(--muted);font-size:12px">Perbarui input lalu klik Hitung</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="chart-wrap">
+          <canvas id="costChart"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="longTermChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Script sama seperti sebelumnya, hanya fungsi UI yang sama
+    let chart, longTermChart;
+    let lastData = null;
+
+    function formatRupiah(num) {
+      if (num === null || num === undefined || isNaN(num)) return "-";
+      return Number(num).toLocaleString("id-ID");
+    }
+
+    function validateInputs(values) {
+      return values.every(v => typeof v === "number" && !isNaN(v) && v >= 0);
+    }
+
+    function calculate() {
+      const distance = parseFloat(document.getElementById("distance").value);
+      const days = parseFloat(document.getElementById("days").value);
+      const gocarRate = parseFloat(document.getElementById("gocarRate").value);
+      const carCost = parseFloat(document.getElementById("carCost").value);
+      const rentCost = parseFloat(document.getElementById("rentCost").value);
+      const houseInstallment = parseFloat(document.getElementById("houseInstallment").value);
+      const houseMaintenance = parseFloat(document.getElementById("houseMaintenance").value);
+      const years = parseInt(document.getElementById("years").value, 10);
+
+      if (!validateInputs([distance, days, gocarRate, carCost, rentCost, houseInstallment, houseMaintenance]) || isNaN(
+          years) || years < 1) {
+        document.getElementById("result").innerHTML = `
+          <div style="color:#b91c1c;font-weight:600">Input tidak valid</div>
+          <div style="color:var(--muted);margin-top:6px">Pastikan semua nilai angka dan ≥ 0, serta periode ≥ 1 tahun.</div>
+        `;
+        lastData = null;
+        if (chart) {
+          chart.destroy();
+          chart = null;
+        }
+        if (longTermChart) {
+          longTermChart.destroy();
+          longTermChart = null;
+        }
+        return;
+      }
+
+      const totalKm = distance * days;
+      const gocarCost = totalKm * gocarRate;
+      const buyHouseCost = houseInstallment + houseMaintenance;
+
+      const transportComparison = gocarCost < carCost ?
+        "Transportasi lebih hemat dengan GoCar/GrabCar." :
+        "Transportasi lebih hemat dengan mobil pribadi.";
+
+      const housingComparison = rentCost < buyHouseCost ?
+        "Hunian lebih hemat dengan sewa rumah." :
+        "Hunian lebih hemat dengan beli rumah.";
+
+      const rentTotal = rentCost * 12 * years;
+      const buyTotal = buyHouseCost * 12 * years;
+
+      document.getElementById("result").innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13px;color:#475569">Transportasi</div>
+              <div style="font-weight:700">${transportComparison}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;color:var(--muted)">Total km / bulan</div>
+              <div style="font-weight:700">${totalKm} km</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #eef2ff">
+              <div style="font-size:12px;color:var(--muted)">GoCar / bulan</div>
+              <div style="font-weight:700">Rp ${formatRupiah(gocarCost)}</div>
+            </div>
+            <div style="flex:1;min-width:160px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff7f5);border:1px solid #fff0f0">
+              <div style="font-size:12px;color:var(--muted)">Mobil pribadi / bulan</div>
+              <div style="font-weight:700">Rp ${formatRupiah(carCost)}</div>
+            </div>
+          </div>
+
+          <div style="height:8px"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13px;color:#475569">Hunian</div>
+              <div style="font-weight:700">${housingComparison}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;color:var(--muted)">Periode</div>
+              <div style="font-weight:700">${years} tahun</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#f7fbff);border:1px solid #eef8ff">
+              <div style="font-size:12px;color:var(--muted)">Sewa / bulan</div>
+              <div style="font-weight:700">Rp ${formatRupiah(rentCost)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px">Total ${years} tahun: Rp ${formatRupiah(rentTotal)}</div>
+            </div>
+            <div style="flex:1;min-width:160px;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#f9f7ff);border:1px solid #f0eefb">
+              <div style="font-size:12px;color:var(--muted)">Beli (cicilan+perawatan) / bulan</div>
+              <div style="font-weight:700">Rp ${formatRupiah(buyHouseCost)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px">Total ${years} tahun: Rp ${formatRupiah(buyTotal)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      lastData = {
+        distance,
+        days,
+        gocarRate,
+        carCost,
+        rentCost,
+        houseInstallment,
+        houseMaintenance,
+        buyHouseCost,
+        totalKm,
+        gocarCost,
+        rentTotal,
+        buyTotal,
+        years
+      };
+
+      // Bulanan chart
+      const ctx = document.getElementById("costChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["GoCar/GrabCar", "Mobil Pribadi", "Sewa Rumah", "Beli Rumah"],
+          datasets: [{
+            label: "Biaya Bulanan (Rp)",
+            data: [gocarCost, carCost, rentCost, buyHouseCost],
+            backgroundColor: ["#06b6d4", "#ef4444", "#3b82f6", "#7c3aed"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: v => "Rp " + formatRupiah(v)
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+
+      // Long term chart
+      const ctx2 = document.getElementById("longTermChart").getContext("2d");
+      if (longTermChart) longTermChart.destroy();
+      longTermChart = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: ["Total Sewa", "Total Beli"],
+          datasets: [{
+            label: `Total Biaya ${years} Tahun (Rp)`,
+            data: [rentTotal, buyTotal],
+            backgroundColor: ["#3b82f6", "#7c3aed"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: v => "Rp " + formatRupiah(v)
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    }
+
+    async function exportPDF() {
+      if (!lastData) {
+        alert("Silakan klik Hitung dulu sebelum ekspor PDF!");
+        return;
+      }
+      const {
+        jsPDF
+      } = window.jspdf;
+      const doc = new jsPDF({
+        unit: "mm",
+        format: "a4"
+      });
+      const pageWidth = doc.internal.pageSize.getWidth();
+
+      doc.setFontSize(16);
+      doc.text("Simulasi Biaya Hidup", 14, 20);
+      doc.setFontSize(11);
+      doc.text(`Periode simulasi: ${lastData.years} tahun`, 14, 28);
+
+      doc.setFontSize(12);
+      doc.text("Transportasi (bulanan):", 14, 38);
+      doc.setFontSize(11);
+      doc.text(`- GoCar/GrabCar: Rp ${formatRupiah(lastData.gocarCost)}`, 18, 46);
+      doc.text(`- Mobil Pribadi: Rp ${formatRupiah(lastData.carCost)}`, 18, 54);
+
+      doc.setFontSize(12);
+      doc.text("Hunian:", 14, 66);
+      doc.setFontSize(11);
+      doc.text(`- Sewa per bulan: Rp ${formatRupiah(lastData.rentCost)}`, 18, 74);
+      doc.text(`- Beli (cicilan+perawatan) per bulan: Rp ${formatRupiah(lastData.buyHouseCost)}`, 18, 82);
+
+      doc.setFontSize(11);
+      doc.text(`Total biaya sewa ${lastData.years} tahun: Rp ${formatRupiah(lastData.rentTotal)}`, 14, 96);
+      doc.text(`Total biaya beli ${lastData.years} tahun: Rp ${formatRupiah(lastData.buyTotal)}`, 14, 104);
+
+      // Add monthly chart
+      try {
+        const canvas1 = document.getElementById("costChart");
+        const img1 = canvas1.toDataURL("image/png", 1.0);
+        const imgWidth = pageWidth - 28;
+        const imgHeight = (canvas1.height / canvas1.width) * imgWidth;
+        doc.addImage(img1, "PNG", 14, 112, imgWidth, imgHeight);
+      } catch (e) {}
+
+      // Add long term chart on next page
+      try {
+        doc.addPage();
+        doc.setFontSize(14);
+        doc.text(`Total Biaya ${lastData.years} Tahun`, 14, 20);
+        const canvas2 = document.getElementById("longTermChart");
+        const img2 = canvas2.toDataURL("image/png", 1.0);
+        const imgWidth2 = pageWidth - 28;
+        const imgHeight2 = (canvas2.height / canvas2.width) * imgWidth2;
+        doc.addImage(img2, "PNG", 14, 28, imgWidth2, imgHeight2);
+
+        doc.setFontSize(11);
+        const yPos = 28 + imgHeight2 + 8;
+        doc.text(`Ringkasan:`, 14, yPos);
+        doc.text(`- Total sewa ${lastData.years} tahun: Rp ${formatRupiah(lastData.rentTotal)}`, 18, yPos + 8);
+        doc.text(`- Total beli ${lastData.years} tahun: Rp ${formatRupiah(lastData.buyTotal)}`, 18, yPos + 16);
+      } catch (e) {}
+
+      doc.save("simulasi-biaya-hidup.pdf");
+    }
+
+    document.getElementById("btnCalc").addEventListener("click", calculate);
+    document.getElementById("btnPdf").addEventListener("click", exportPDF);
+
+    // Auto-calc on load
+    window.addEventListener("load", () => {
+      calculate();
+    });
+  </script>
+</body>
+
+</html>
